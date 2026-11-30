@@ -6,6 +6,12 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>{{ block "title" . }}{{ if not .IsHome }}{{ .Title }} - {{ end }}{{ .Site.Title }}{{ end }}</title>
 	<script>(function(d,e){d[e]=d[e].replace("no-js","js");})(document.documentElement,"className");</script>
+	{{- /* A site can supply partials/seo/head.html to replace the built-in description, Open Graph,
+	       schema and Twitter card tags (and the RSS link below) with its own. */}}
+	{{- $siteSEO := templates.Exists "partials/seo/head.html" }}
+	{{- if $siteSEO }}
+	{{- partial "seo/head.html" . }}
+	{{- else }}
 	<meta name="description" content="{{ if .IsHome }}{{ .Site.Params.description }}{{ else }}{{ .Params.Description }}{{ end }}">
 	{{- if .Site.Params.opengraph }}
 		{{ template "_internal/opengraph.html" . }}
@@ -15,6 +21,7 @@
 	{{- end }}
 	{{- if .Site.Params.twitter_cards }}
 		{{ template "_internal/twitter_cards.html" . }}
+	{{- end }}
 	{{- end }}
 
 	{{- $googleFontsLink := .Site.Params.googleFontsLink | default "https://fonts.googleapis.com/css?family=Open+Sans:400,400i,700" }}
@@ -31,8 +38,10 @@
 	<link rel="stylesheet" href="{{ . | relURL }}">
 	{{- end }}
 
+	{{- if not $siteSEO }}
 	{{- with .OutputFormats.Get "rss" }}
 	{{ printf `<link rel="%s" type="%s" href="%s" title="%s">` .Rel .MediaType.Type .RelPermalink $.Site.Title | safeHTML }}
+	{{- end }}
 	{{- end }}
 
 	<link rel="shortcut icon" href="{{ "favicon.ico" | relURL }}">
