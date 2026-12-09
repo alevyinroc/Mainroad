@@ -1,17 +1,13 @@
-{{ $authors := .Params.authors }}
-{{ if $authors }}
-<p class="post-authors">
-    {{ range $i, $slug := $authors -}}
-    {{ if $i }}, {{ end -}}
-    {{ $ap := site.GetPage (printf "authors/%s/_index.md" $slug) }}
-    {{ if not $ap }}
-    {{ $ap = site.GetPage (printf "authors/%s" $slug) }}
-    {{ end }}
-    {{ if $ap }}
-    <a href="{{ $ap.RelPermalink }}">{{ $ap.Title }}</a>
-    {{ else }}
-    <a href="{{ printf " /authors/%s/" (urlize $slug) | relURL }}">{{ (replace $slug "-" " ") | title }}</a>
-    {{ end }}
-    {{ end }}
-</p>
-{{ end }}
+{{- /* The post's authors as comma-separated links, for use inside a meta item
+       (see post_meta/author.html). Each entry is a slug or a name; it links to the
+       author's page (content/authors/<slug>/) when there is one. */ -}}
+{{- range $i, $slug := .Params.authors -}}
+	{{- if $i }}, {{ end -}}
+	{{- $ap := site.GetPage (printf "authors/%s/_index.md" $slug) -}}
+	{{- if not $ap }}{{ $ap = site.GetPage (printf "authors/%s" $slug) }}{{ end -}}
+	{{- if $ap -}}
+		<a class="meta__link" href="{{ $ap.RelPermalink }}" rel="author">{{ $ap.Title }}</a>
+	{{- else -}}
+		<a class="meta__link" href="{{ printf "/authors/%s/" (urlize $slug) | relURL }}" rel="author">{{ (replace $slug "-" " ") | title }}</a>
+	{{- end -}}
+{{- end -}}

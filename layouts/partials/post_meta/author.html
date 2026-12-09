@@ -1,5 +1,10 @@
 {{- $author := .Site.Params.author | default dict -}}
-{{- if $author.name -}}
+{{- if .Params.authors -}}
+<div class="meta__item-author meta__item">
+	{{ partial "svg/author.svg" (dict "class" "meta__icon") -}}
+	<span class="meta__text">{{ partial "authors.html" . }}</span>
+</div>
+{{- else if $author.name -}}
 <div class="meta__item-author meta__item">
 	{{ partial "svg/author.svg" (dict "class" "meta__icon") -}}
 	<span class="meta__text">{{ $author.name }}</span>
